@@ -128,3 +128,49 @@ def test_chat_request_tool_choice_specific_name():
         tool_choice="get_weather",
     )
     assert request.tool_choice == "get_weather"
+
+
+from crossbar.core.types import (
+    DoneEvent,
+    ErrorEvent,
+    StartEvent,
+    StreamEvent,
+    TextDeltaEvent,
+    ThinkingDeltaEvent,
+    ToolCallCompleteEvent,
+    ToolCallInputDeltaEvent,
+    ToolCallStartEvent,
+    UsageEvent,
+)
+from pydantic import TypeAdapter
+
+
+def test_text_delta_event_roundtrip():
+    event = TextDeltaEvent(text="hi")
+    data = event.model_dump()
+    assert data == {"type": "text.delta", "text": "hi"}
+    parsed = TypeAdapter(StreamEvent).validate_python(data)
+    assert parsed == event
+
+
+def test_done_event_with_stop_reason():
+    event = DoneEvent(stop_reason="tool_use")
+    assert event.type == "done"
+    assert event.stop_reason == "tool_use"
+
+
+def test_usage_event_defaults_all_fields_zero():
+    event = UsageEvent()
+    assert event.input_tokens == 0
+    assert event.output_tokens == 0
+    assert event.reasoning_tokens == 0
+    assert event.cache_read_tokens == 0
+    assert event.cache_write_tokens == {}
+    assert event.per_call_fees == {}
+
+
+def test_error_event_minimal():
+    event = ErrorEvent(category="rate_limited", message="slow down")
+    assert event.type == "error"
+    assert event.retry_after_seconds is None
+    assert event.upstream is None

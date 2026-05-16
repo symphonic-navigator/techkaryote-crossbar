@@ -142,3 +142,106 @@ class ChatRequest(BaseModel):
     temperature: float | None = None
     top_p: float | None = None
     stop: list[str] | None = None
+
+
+# --- Stream events ----------------------------------------------------------
+
+
+class StartEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["start"] = "start"
+    request_id: str
+
+
+class TextDeltaEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["text.delta"] = "text.delta"
+    text: str
+
+
+class ThinkingDeltaEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["thinking.delta"] = "thinking.delta"
+    text: str
+
+
+class ToolCallStartEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["tool_call.start"] = "tool_call.start"
+    id: str
+    name: str
+
+
+class ToolCallInputDeltaEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["tool_call.input.delta"] = "tool_call.input.delta"
+    id: str
+    delta: str
+
+
+class ToolCallCompleteEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["tool_call.complete"] = "tool_call.complete"
+    id: str
+    input: dict[str, Any]
+
+
+class UsageEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["usage"] = "usage"
+    input_tokens: int = 0
+    output_tokens: int = 0
+    reasoning_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: dict[str, int] = Field(default_factory=dict)
+    per_call_fees: dict[str, float] = Field(default_factory=dict)
+
+
+class DoneEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["done"] = "done"
+    stop_reason: Literal["stop", "max_tokens", "tool_use", "content_filtered", "error"]
+
+
+ErrorCategory = Literal[
+    "auth_failed",
+    "rate_limited",
+    "context_too_long",
+    "content_filtered",
+    "unsupported_capability",
+    "upstream_error",
+    "translation_error",
+    "network_error",
+    "timeout",
+]
+
+
+class UpstreamError(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    status: int | None = None
+    body: str | None = None
+
+
+class ErrorEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    type: Literal["error"] = "error"
+    category: ErrorCategory
+    message: str
+    retry_after_seconds: int | None = None
+    upstream: UpstreamError | None = None
+
+
+StreamEvent = Annotated[
+    Union[
+        StartEvent,
+        TextDeltaEvent,
+        ThinkingDeltaEvent,
+        ToolCallStartEvent,
+        ToolCallInputDeltaEvent,
+        ToolCallCompleteEvent,
+        UsageEvent,
+        DoneEvent,
+        ErrorEvent,
+    ],
+    Field(discriminator="type"),
+]
