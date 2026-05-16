@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from crossbar.api.chat import router as chat_router
 from crossbar.api.discovery import router as discovery_router
 from crossbar.config import Settings
 from crossbar.upstreams.anthropic.adapter import AnthropicAdapter
@@ -33,6 +34,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.registry = registry
 
     app.include_router(discovery_router)
+    app.include_router(chat_router)
 
     @app.get("/health")
     async def health() -> dict[str, str]:
