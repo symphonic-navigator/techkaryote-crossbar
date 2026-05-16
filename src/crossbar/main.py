@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -18,10 +20,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
     configure_logging(level=settings.log_level, debug_log_content=settings.debug_log_content)
 
+    registry = AdapterRegistry()
+    registry.register(AnthropicAdapter(timeout=settings.upstream_timeout_seconds))
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):  # type: ignore[type-arg]
+        yield
+        for adapter in app.state.registry.all():
+            if hasattr(adapter, "_http"):
+                await adapter._http.aclose()
+
     app = FastAPI(
         title="Techkaryote Crossbar",
         version="0.1.0",
         description="Unified Rosetta-Stone surface for generative AI.",
+        lifespan=lifespan,
     )
 
     app.add_middleware(
@@ -32,8 +45,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
 
-    registry = AdapterRegistry()
-    registry.register(AnthropicAdapter())
     app.state.registry = registry
 
     app.include_router(discovery_router)

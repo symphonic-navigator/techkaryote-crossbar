@@ -24,8 +24,13 @@ ANTHROPIC_VERSION = "2023-06-01"
 class AnthropicAdapter(UpstreamAdapter):
     upstream_id: ClassVar[str] = "anthropic"
 
-    def __init__(self, *, http_client: httpx.AsyncClient | None = None) -> None:
-        self._http = http_client or httpx.AsyncClient(timeout=300.0)
+    def __init__(
+        self,
+        *,
+        http_client: httpx.AsyncClient | None = None,
+        timeout: float = 300.0,
+    ) -> None:
+        self._http = http_client or httpx.AsyncClient(timeout=timeout)
         self._points = self._load_points()
 
     def _load_points(self) -> list[CapabilityPoint]:
