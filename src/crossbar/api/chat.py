@@ -138,7 +138,7 @@ async def chat(ws: WebSocket) -> None:
                     model=request.model,
                     category=event.category,
                 ).inc()
-            await ws.send_json(event.model_dump())
+            await ws.send_json(event.model_dump(exclude_none=True))
     except WebSocketDisconnect:
         final_status = "error"
         return
@@ -150,7 +150,7 @@ async def chat(ws: WebSocket) -> None:
             category="translation_error",
         ).inc()
         await ws.send_json(
-            build_error(category="translation_error", message=str(exc)).model_dump()
+            build_error(category="translation_error", message=str(exc)).model_dump(exclude_none=True)
         )
     finally:
         REQUEST_DURATION.labels(**labels).observe(time.perf_counter() - started)
