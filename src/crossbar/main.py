@@ -5,11 +5,13 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from crossbar.api.discovery import router as discovery_router
 from crossbar.config import Settings
+from crossbar.upstreams.anthropic.adapter import AnthropicAdapter
+from crossbar.upstreams.registry import AdapterRegistry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the FastAPI app. ``settings`` may be injected for tests."""
     settings = settings or Settings()  # type: ignore[call-arg]
 
     app = FastAPI(
@@ -25,6 +27,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    registry = AdapterRegistry()
+    registry.register(AnthropicAdapter())
+    app.state.registry = registry
+
+    app.include_router(discovery_router)
 
     @app.get("/health")
     async def health() -> dict[str, str]:
