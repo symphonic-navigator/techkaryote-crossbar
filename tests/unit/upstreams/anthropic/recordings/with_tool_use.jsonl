@@ -1,0 +1,7 @@
+{"type":"message_start","message":{"id":"msg_3","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-6","stop_reason":null,"usage":{"input_tokens":15,"output_tokens":0,"cache_creation_input_tokens":50,"cache_read_input_tokens":100}}}
+{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"tc_abc","name":"get_weather","input":{}}}
+{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"location\":"}}
+{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":" \"Wien\"}"}}
+{"type":"content_block_stop","index":0}
+{"type":"message_delta","delta":{"stop_reason":"tool_use"},"usage":{"output_tokens":12}}
+{"type":"message_stop"}

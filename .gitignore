@@ -149,7 +149,6 @@ activemq-data/
 
 # Environments
 .env
-.envrc
 .venv
 env/
 venv/
@@ -216,3 +215,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# uv
+.python-version
+
+# Environment
+.env
+
+# Obsidian local state
+obsidian/.obsidian/workspace*
+obsidian/.obsidian/cache
+obsidian/.obsidian/appearance.json
+
+# IDE
+.idea/
+.vscode/
