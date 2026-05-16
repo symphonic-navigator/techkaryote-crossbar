@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from crossbar.api.chat import router as chat_router
 from crossbar.api.discovery import router as discovery_router
 from crossbar.config import Settings
 from crossbar.observability.logging import configure_logging
+from crossbar.observability.metrics import render_metrics
 from crossbar.upstreams.anthropic.adapter import AnthropicAdapter
 from crossbar.upstreams.registry import AdapterRegistry
 
@@ -41,6 +42,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/metrics")
+    async def metrics() -> Response:
+        body, content_type = render_metrics()
+        return Response(content=body, media_type=content_type)
 
     return app
 

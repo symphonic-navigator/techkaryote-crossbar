@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import Any
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict
 
+from crossbar.observability.metrics import PROBE_DURATION
 from crossbar.upstreams.base import ProbeResult, UpstreamAdapter
 from crossbar.upstreams.registry import AdapterNotFound, AdapterRegistry
 
@@ -31,6 +33,14 @@ class DiscoveryResponse(BaseModel):
 router = APIRouter(prefix="/v1")
 
 
+async def _timed_probe(upstream_id: str, adapter: UpstreamAdapter, api_key: str) -> ProbeResult:
+    started = time.perf_counter()
+    try:
+        return await adapter.probe(api_key)
+    finally:
+        PROBE_DURATION.labels(upstream=upstream_id).observe(time.perf_counter() - started)
+
+
 @router.post("/discovery", response_model=DiscoveryResponse)
 async def discovery(payload: DiscoveryRequest, request: Request) -> DiscoveryResponse:
     registry: AdapterRegistry = request.app.state.registry
@@ -43,7 +53,7 @@ async def discovery(payload: DiscoveryRequest, request: Request) -> DiscoveryRes
             continue
         resolved.append((upstream_id, adapter, api_key))
 
-    probe_coros = [adapter.probe(api_key) for _, adapter, api_key in resolved]
+    probe_coros = [_timed_probe(uid, adapter, key) for uid, adapter, key in resolved]
     probe_results: list[ProbeResult] = await asyncio.gather(*probe_coros) if probe_coros else []
 
     upstreams = [
