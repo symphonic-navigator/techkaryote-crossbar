@@ -1,0 +1,181 @@
+schema_version: "1"
+upstream: anthropic
+last_verified: 2026-05-16
+source: https://docs.anthropic.com/en/docs/about-claude/models
+models:
+  - model: claude-haiku-4-5
+    display_name: "Claude Haiku 4.5"
+    status: stable
+    context:
+      window_tokens: 200000
+      max_output_tokens: 8192
+    streaming: true
+    tools:
+      supported: true
+      parallel: true
+      streaming_tool_calls: true
+      tool_choice_modes: [auto, none, required, specific]
+    reasoning:
+      supported: true
+      effort_levels: null
+      thinking_visible: true
+      thinking_budget_tokens: true
+    caching:
+      mode: explicit
+      num_cache_breakpoints: 4
+      cache_breakpoint_ttl_options: ["5m", "1h"]
+    built_in_tools:
+      web_search: { supported: true }
+      web_fetch:  { supported: true }
+      code_interpreter: { supported: false }
+    multimodal_input:
+      images:    { supported: true,  formats: [jpeg, png, gif, webp] }
+      audio:     { supported: false }
+      documents: { supported: true,  formats: [pdf] }
+    structured_output:
+      json_mode: false
+      json_schema: false
+    privacy:
+      level: zdr
+      notes: "Anthropic ZDR for enterprise; standard for consumer."
+    censorship:
+      extra_layer: false
+      notes: null
+    pricing:
+      currency: USD
+      unit: per_million_tokens
+      tiers:
+        - condition: { context_tokens: { lt: 200000 } }
+          rates:
+            input: 1.0
+            output: 5.0
+            cache_read: 0.10
+            cache_write_5m: 1.25
+            cache_write_1h: 2.0
+        - condition: { context_tokens: { gte: 200000 } }
+          rates:
+            input: 2.0
+            output: 10.0
+            cache_read: 0.20
+            cache_write_5m: 2.50
+            cache_write_1h: 4.0
+      per_call_fees:
+        built_in_web_search: 0.01
+
+  - model: claude-sonnet-4-6
+    display_name: "Claude Sonnet 4.6"
+    status: stable
+    context:
+      window_tokens: 1000000
+      max_output_tokens: 64000
+    streaming: true
+    tools:
+      supported: true
+      parallel: true
+      streaming_tool_calls: true
+      tool_choice_modes: [auto, none, required, specific]
+    reasoning:
+      supported: true
+      effort_levels: null
+      thinking_visible: true
+      thinking_budget_tokens: true
+    caching:
+      mode: explicit
+      num_cache_breakpoints: 4
+      cache_breakpoint_ttl_options: ["5m", "1h"]
+    built_in_tools:
+      web_search: { supported: true }
+      web_fetch:  { supported: true }
+      code_interpreter: { supported: false }
+    multimodal_input:
+      images:    { supported: true,  formats: [jpeg, png, gif, webp] }
+      audio:     { supported: false }
+      documents: { supported: true,  formats: [pdf] }
+    structured_output:
+      json_mode: false
+      json_schema: false
+    privacy:
+      level: zdr
+      notes: "Anthropic ZDR for enterprise; standard for consumer."
+    censorship:
+      extra_layer: false
+      notes: null
+    pricing:
+      currency: USD
+      unit: per_million_tokens
+      tiers:
+        - condition: { context_tokens: { lt: 200000 } }
+          rates:
+            input: 3.0
+            output: 15.0
+            cache_read: 0.30
+            cache_write_5m: 3.75
+            cache_write_1h: 6.0
+        - condition: { context_tokens: { gte: 200000 } }
+          rates:
+            input: 6.0
+            output: 22.5
+            cache_read: 0.60
+            cache_write_5m: 7.50
+            cache_write_1h: 12.0
+      per_call_fees:
+        built_in_web_search: 0.01
+
+  - model: claude-opus-4-7
+    display_name: "Claude Opus 4.7"
+    status: stable
+    context:
+      window_tokens: 200000
+      max_output_tokens: 32000
+    streaming: true
+    tools:
+      supported: true
+      parallel: true
+      streaming_tool_calls: true
+      tool_choice_modes: [auto, none, required, specific]
+    reasoning:
+      supported: true
+      effort_levels: null
+      thinking_visible: true
+      thinking_budget_tokens: true
+    caching:
+      mode: explicit
+      num_cache_breakpoints: 4
+      cache_breakpoint_ttl_options: ["5m", "1h"]
+    built_in_tools:
+      web_search: { supported: true }
+      web_fetch:  { supported: true }
+      code_interpreter: { supported: false }
+    multimodal_input:
+      images:    { supported: true,  formats: [jpeg, png, gif, webp] }
+      audio:     { supported: false }
+      documents: { supported: true,  formats: [pdf] }
+    structured_output:
+      json_mode: false
+      json_schema: false
+    privacy:
+      level: zdr
+      notes: "Anthropic ZDR for enterprise; standard for consumer."
+    censorship:
+      extra_layer: false
+      notes: null
+    pricing:
+      currency: USD
+      unit: per_million_tokens
+      tiers:
+        - condition: { context_tokens: { lt: 200000 } }
+          rates:
+            input: 15.0
+            output: 75.0
+            cache_read: 1.50
+            cache_write_5m: 18.75
+            cache_write_1h: 30.0
+        - condition: { context_tokens: { gte: 200000 } }
+          rates:
+            input: 15.0
+            output: 75.0
+            cache_read: 1.50
+            cache_write_5m: 18.75
+            cache_write_1h: 30.0
+      per_call_fees:
+        built_in_web_search: 0.01
