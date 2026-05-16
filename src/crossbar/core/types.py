@@ -74,3 +74,71 @@ class Tool(BaseModel):
     name: str
     description: str
     input_schema: dict[str, Any]
+
+
+# --- Reasoning and built-in tools ------------------------------------------
+
+
+class ReasoningSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    effort: Literal["low", "medium", "high"] | None = None
+    budget_tokens: int | None = None
+
+
+class BuiltInToolConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool = False
+    max_uses: int | None = None
+
+
+class BuiltInTools(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    web_search: BuiltInToolConfig = Field(default_factory=BuiltInToolConfig)
+    web_fetch: BuiltInToolConfig = Field(default_factory=BuiltInToolConfig)
+
+
+# --- Cache breakpoints ------------------------------------------------------
+
+
+class CacheBreakpoint(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    after_message_index: int
+    ttl: Literal["5m", "1h"]
+
+
+# --- Tool choice ------------------------------------------------------------
+
+ToolChoice = str  # one of {"auto", "none", "required"} or a tool name
+
+
+# --- Chat request -----------------------------------------------------------
+
+
+class ChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["request"] = "request"
+    upstream: str
+    model: str
+    keys: dict[str, str]
+
+    system: str | None = None
+    messages: list[Message]
+
+    tools: list[Tool] = Field(default_factory=list)
+    tool_choice: ToolChoice = "auto"
+
+    built_in_tools: BuiltInTools = Field(default_factory=BuiltInTools)
+
+    reasoning: ReasoningSpec | None = None
+
+    cache_breakpoints: list[CacheBreakpoint] = Field(default_factory=list)
+
+    max_output_tokens: int
+    temperature: float | None = None
+    top_p: float | None = None
+    stop: list[str] | None = None

@@ -65,3 +65,66 @@ def test_tool_carries_schema():
     )
     assert tool.name == "get_weather"
     assert tool.input_schema["type"] == "object"
+
+
+from crossbar.core.types import (
+    BuiltInToolConfig,
+    BuiltInTools,
+    CacheBreakpoint,
+    ChatRequest,
+    ReasoningSpec,
+    ToolChoice,
+)
+
+
+def test_chat_request_minimal():
+    request = ChatRequest(
+        type="request",
+        upstream="anthropic",
+        model="claude-sonnet-4-6",
+        keys={"anthropic": "sk-ant-xxx"},
+        messages=[
+            Message(role="user", content=[TextBlock(text="Hi")]),
+        ],
+        max_output_tokens=1024,
+    )
+    assert request.upstream == "anthropic"
+    assert request.tools == []
+    assert request.tool_choice == "auto"
+    assert request.built_in_tools == BuiltInTools()
+    assert request.cache_breakpoints == []
+
+
+def test_chat_request_full():
+    request = ChatRequest(
+        type="request",
+        upstream="anthropic",
+        model="claude-sonnet-4-6",
+        keys={"anthropic": "sk-ant-xxx"},
+        system="be terse",
+        messages=[Message(role="user", content=[TextBlock(text="Hi")])],
+        tools=[Tool(name="t", description="d", input_schema={"type": "object"})],
+        tool_choice="required",
+        built_in_tools=BuiltInTools(web_search=BuiltInToolConfig(enabled=True)),
+        reasoning=ReasoningSpec(effort="medium"),
+        cache_breakpoints=[CacheBreakpoint(after_message_index=0, ttl="5m")],
+        max_output_tokens=2048,
+        temperature=0.5,
+        stop=["\n\n"],
+    )
+    assert request.system == "be terse"
+    assert request.reasoning is not None and request.reasoning.effort == "medium"
+    assert request.cache_breakpoints[0].ttl == "5m"
+
+
+def test_chat_request_tool_choice_specific_name():
+    request = ChatRequest(
+        type="request",
+        upstream="anthropic",
+        model="claude-sonnet-4-6",
+        keys={"anthropic": "sk-ant"},
+        messages=[Message(role="user", content=[TextBlock(text="Hi")])],
+        max_output_tokens=128,
+        tool_choice="get_weather",
+    )
+    assert request.tool_choice == "get_weather"
