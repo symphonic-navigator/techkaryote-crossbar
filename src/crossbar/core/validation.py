@@ -59,17 +59,20 @@ def _validate_output_cap(request: ChatRequest, point: CapabilityPoint) -> None:
 def _validate_tools(request: ChatRequest, point: CapabilityPoint) -> None:
     if request.tools and not point.tools.supported:
         raise UnsupportedCapability("tools requested but tools.supported is false")
-    if request.tool_choice not in {"auto", "none"}:
-        if request.tool_choice == "required":
-            if "required" not in point.tools.tool_choice_modes:
-                raise UnsupportedCapability(
-                    "tool_choice 'required' not in tool_choice_modes"
-                )
-        else:
-            if "specific" not in point.tools.tool_choice_modes:
-                raise UnsupportedCapability(
-                    "specific tool_choice not in tool_choice_modes"
-                )
+    # Validate tool_choice against declared modes for every value.
+    if request.tool_choice == "auto":
+        if "auto" not in point.tools.tool_choice_modes:
+            raise UnsupportedCapability("tool_choice 'auto' not in tool_choice_modes")
+    elif request.tool_choice == "none":
+        if "none" not in point.tools.tool_choice_modes:
+            raise UnsupportedCapability("tool_choice 'none' not in tool_choice_modes")
+    elif request.tool_choice == "required":
+        if "required" not in point.tools.tool_choice_modes:
+            raise UnsupportedCapability("tool_choice 'required' not in tool_choice_modes")
+    else:
+        # Specific tool name
+        if "specific" not in point.tools.tool_choice_modes:
+            raise UnsupportedCapability("specific tool_choice not in tool_choice_modes")
 
 
 def _validate_reasoning(request: ChatRequest, point: CapabilityPoint) -> None:
