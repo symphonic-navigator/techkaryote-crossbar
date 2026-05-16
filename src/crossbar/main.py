@@ -8,12 +8,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from crossbar.api.chat import router as chat_router
 from crossbar.api.discovery import router as discovery_router
 from crossbar.config import Settings
+from crossbar.observability.logging import configure_logging
 from crossbar.upstreams.anthropic.adapter import AnthropicAdapter
 from crossbar.upstreams.registry import AdapterRegistry
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]
+    configure_logging(level=settings.log_level, debug_log_content=settings.debug_log_content)
 
     app = FastAPI(
         title="Techkaryote Crossbar",
