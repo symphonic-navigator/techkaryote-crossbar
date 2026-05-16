@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from crossbar.core.capability import CapabilityPoint
 from crossbar.core.types import (
     CacheBreakpoint,
     ChatRequest,
@@ -16,7 +17,7 @@ from crossbar.core.types import (
 )
 
 
-def translate_request(request: ChatRequest) -> dict[str, Any]:
+def translate_request(request: ChatRequest, *, point: CapabilityPoint) -> dict[str, Any]:
     """Build the Anthropic Messages-API request body from a canonical ChatRequest."""
     body: dict[str, Any] = {
         "model": request.model,
@@ -53,7 +54,11 @@ def translate_request(request: ChatRequest) -> dict[str, Any]:
         }
 
     if request.cache_breakpoints:
-        _apply_cache_breakpoints(body["messages"], request.cache_breakpoints)
+        _apply_cache_breakpoints(
+            body["messages"],
+            request.cache_breakpoints,
+            max_count=point.caching.num_cache_breakpoints,
+        )
 
     return body
 
@@ -107,9 +112,13 @@ def _tool_choice_to_anthropic(choice: str, tools: list[Tool]) -> dict[str, Any]:
 
 
 def _apply_cache_breakpoints(
-    messages: list[dict[str, Any]], breakpoints: list[CacheBreakpoint]
+    messages: list[dict[str, Any]],
+    breakpoints: list[CacheBreakpoint],
+    max_count: int,
 ) -> None:
-    for bp in breakpoints:
+    # Keep only the earliest max_count breakpoints; drop any later extras.
+    effective = sorted(breakpoints, key=lambda bp: bp.after_message_index)[:max_count]
+    for bp in effective:
         if 0 <= bp.after_message_index < len(messages):
             blocks = messages[bp.after_message_index]["content"]
             if blocks:

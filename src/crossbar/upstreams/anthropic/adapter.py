@@ -66,7 +66,7 @@ class AnthropicAdapter(UpstreamAdapter):
         point: CapabilityPoint,
         api_key: str,
     ) -> AsyncIterator[StreamEvent]:
-        body = translate_request(request)
+        body = translate_request(request, point=point)
         headers = self._auth_headers(api_key) | {"content-type": "application/json"}
 
         async with self._http.stream(
