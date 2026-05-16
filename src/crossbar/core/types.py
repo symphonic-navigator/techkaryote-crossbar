@@ -69,7 +69,7 @@ class Message(BaseModel):
 
 
 class Tool(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     name: str
     description: str
@@ -80,21 +80,21 @@ class Tool(BaseModel):
 
 
 class ReasoningSpec(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     effort: Literal["low", "medium", "high"] | None = None
     budget_tokens: int | None = None
 
 
 class BuiltInToolConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     enabled: bool = False
     max_uses: int | None = None
 
 
 class BuiltInTools(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     web_search: BuiltInToolConfig = Field(default_factory=BuiltInToolConfig)
     web_fetch: BuiltInToolConfig = Field(default_factory=BuiltInToolConfig)
@@ -104,7 +104,7 @@ class BuiltInTools(BaseModel):
 
 
 class CacheBreakpoint(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     after_message_index: int
     ttl: Literal["5m", "1h"]
@@ -119,7 +119,7 @@ ToolChoice = str  # one of {"auto", "none", "required"} or a tool name
 
 
 class ChatRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     type: Literal["request"] = "request"
     upstream: str
