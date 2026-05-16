@@ -43,11 +43,15 @@ async def chat(ws: WebSocket) -> None:
     try:
         request = ChatRequest.model_validate(raw)
     except ValidationError as exc:
+        REQUESTS_TOTAL.labels(upstream="unknown", model="unknown", status="error").inc()
+        ERRORS_TOTAL.labels(
+            upstream="unknown", model="unknown", category="unsupported_capability"
+        ).inc()
         await ws.send_json(
             build_error(
                 category="unsupported_capability",
                 message=f"invalid request: {exc.errors()}",
-            ).model_dump()
+            ).model_dump(exclude_none=True)
         )
         await ws.close()
         return
@@ -55,22 +59,34 @@ async def chat(ws: WebSocket) -> None:
     try:
         adapter = registry.get(request.upstream)
     except AdapterNotFound:
+        REQUESTS_TOTAL.labels(
+            upstream=request.upstream, model=request.model, status="error"
+        ).inc()
+        ERRORS_TOTAL.labels(
+            upstream=request.upstream, model=request.model, category="unsupported_capability"
+        ).inc()
         await ws.send_json(
             build_error(
                 category="unsupported_capability",
                 message=f"unknown upstream '{request.upstream}'",
-            ).model_dump()
+            ).model_dump(exclude_none=True)
         )
         await ws.close()
         return
 
     point = _find_point(adapter.static_capabilities(), request.upstream, request.model)
     if point is None:
+        REQUESTS_TOTAL.labels(
+            upstream=request.upstream, model=request.model, status="error"
+        ).inc()
+        ERRORS_TOTAL.labels(
+            upstream=request.upstream, model=request.model, category="unsupported_capability"
+        ).inc()
         await ws.send_json(
             build_error(
                 category="unsupported_capability",
                 message=f"({request.upstream}, {request.model}) is not in the catalogue",
-            ).model_dump()
+            ).model_dump(exclude_none=True)
         )
         await ws.close()
         return
@@ -78,8 +94,16 @@ async def chat(ws: WebSocket) -> None:
     try:
         validate_request(request, point)
     except UnsupportedCapability as exc:
+        REQUESTS_TOTAL.labels(
+            upstream=request.upstream, model=request.model, status="error"
+        ).inc()
+        ERRORS_TOTAL.labels(
+            upstream=request.upstream, model=request.model, category="unsupported_capability"
+        ).inc()
         await ws.send_json(
-            build_error(category="unsupported_capability", message=exc.message).model_dump()
+            build_error(
+                category="unsupported_capability", message=exc.message
+            ).model_dump(exclude_none=True)
         )
         await ws.close()
         return
